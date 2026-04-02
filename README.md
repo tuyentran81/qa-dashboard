@@ -276,3 +276,7 @@ If port 5000 or 5173 is already in use:
 ## License
 
 ISC
+
+## Planning
+
+- Detailed revamp implementation plan: [docs/QA_DASHBOARD_REVAMP_PLAN.md](docs/QA_DASHBOARD_REVAMP_PLAN.md)
