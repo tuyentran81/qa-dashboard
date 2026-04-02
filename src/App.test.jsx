@@ -3,7 +3,6 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import App from './App';
 import * as exportUtils from './utils/exportUtils';
 
-
 // Mock child components to simplify testing
 vi.mock('./components/widgets/PieChartWidget', () => ({ default: () => <div>PieChartWidget</div> }));
 vi.mock('./components/widgets/BarChartWidget', () => ({ default: () => <div>BarChartWidget</div> }));
@@ -17,13 +16,6 @@ vi.mock('./utils/exportUtils', () => ({
 
 // Mock data explicitly
 vi.mock('./data/mockData', () => ({
-    getOverviewMetrics: () => ({
-        totalTestCases: 100,
-        automationCount: 80,
-        manualCount: 20,
-        passRate: 95,
-        totalBuilds: 10
-    }),
     getExecutionTestCases: () => ([
         { id: 'TC-1', name: 'Test 1', module: 'Auth', type: 'Automation', status: 'Passed', duration: '1s', executedAt: '2023-01-01' }
     ]),
@@ -36,16 +28,31 @@ vi.mock('./data/mockData', () => ({
     getExecutionHistory: () => [],
 }));
 
+
+vi.mock('./modules/dashboard/services/dashboardApi', () => ({
+    getDashboardSummary: () => Promise.resolve({
+        totalTestCases: 100,
+        automatedTestCases: 80,
+        manualTestCases: 20,
+        passed: 70,
+        failed: 20,
+        blocked: 10,
+        requirementMapped: 60,
+        requirementUnmapped: 40,
+        coveragePercent: 60,
+    }),
+}));
 describe('App Integration', () => {
-    it('renders dashboard by default', () => {
+    it('renders dashboard by default', async () => {
         render(<App />);
-        expect(screen.getByText('Dashboard Overview')).toBeInTheDocument();
-        expect(screen.getByText('Total Test Cases')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(screen.getByText('Total Test Cases')).toBeInTheDocument();
+        });
     });
 
     it('navigates to Test Cases page when Total Test Cases card is clicked', async () => {
         render(<App />);
-        const cardTitle = screen.getByText('Total Test Cases');
+        const cardTitle = await screen.findByText('Total Test Cases');
         fireEvent.click(cardTitle.closest('.stat-card'));
 
         await waitFor(() => {
